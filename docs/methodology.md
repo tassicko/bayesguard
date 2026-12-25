@@ -29,3 +29,18 @@ For each channel and cycle, compute mean level, population standard deviation an
 Fit the one-third and two-thirds quantiles separately per feature on training cycles. Drop duplicate cuts and cuts at the maximum. Codes start at 0 and increase above each cut. Equality stays in the lower bin. FS1_range has one usable cut (20.003), so it has two states. The other 50 features have three each. These codes describe relative measurements, not fault severity.
 
 Reuse the saved JSON with `transform` for new cycles. Recompute thresholds only when refitting. The 51 summaries are candidates for network design. Multiple summaries from one sensor can be highly correlated.
+
+## Probability estimation
+
+After feature extraction, run `python -m src.parameters` to regenerate `models/probabilities.csv` locally. Use `model, report = fit_network()` from `src.parameters` for a checked pgmpy network and the same probability table. The state column uses UCI codes for components and bin codes for sensors. Blank parent fields indicate unrelated components.
+
+The default is Laplace smoothing. For each state, add one to its training count and divide by the total observed count plus the number of possible states. Apply this separately to each parent configuration. Missing sensor values are excluded only from the affected table. Support is the total observed count before smoothing.
+
+| Component | Healthy code | Training count | Smoothed prior |
+| --- | ---: | ---: | ---: |
+| Cooler | 100 | 513 | 33.05% |
+| Valve | 100 | 802 | 51.61% |
+| Pump | 0 | 884 | 56.91% |
+| Accumulator | 130 | 421 | 27.12% |
+
+These priors describe the 1,552 training cycles. Field failure rates may differ. Six of 123 parent configurations have zero support (one for FS1, two for PS1 and three for PS2). Each receives a uniform distribution over the three sensor states. Flag those rows when interpreting results because no observations informed their relative probabilities.
