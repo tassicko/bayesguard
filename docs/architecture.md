@@ -1,4 +1,6 @@
-# Planned architecture
+# BayesGuard architecture
+
+This page describes V1. See [V2 severity models](severity.md) for the alternative design.
 
 1. Preprocessing aligns sensor rows by cycle. Feature extraction converts each signal into evidence states.
 2. The Bayesian network represents component conditions and sensor evidence. Both inference methods consume the same observed states.

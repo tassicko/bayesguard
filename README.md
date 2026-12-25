@@ -1,86 +1,55 @@
 # BayesGuard
 
-**Industrial fault diagnosis and maintenance decisions under uncertainty**
+**Bayesian fault diagnosis and maintenance decisions under incomplete sensor evidence**
 
-When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard uses a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
+BayesGuard estimates the current condition of a hydraulic rig’s cooler, valve, pump and accumulator. It compares the simulated costs of continuing, inspecting and replacing each component, then estimates whether restoring a missing sensor would change the decision.
+
+[Academic report (PDF)](docs/report/BayesGuard.pdf) · [Dashboard guide](docs/dashboard.md) · [Reproduce the experiments](docs/reproducibility.md) · [Reference results](docs/report/reference.csv)
+
+![BayesGuard fault probabilities and severity distributions](docs/dashboard.png)
 
 ## Run the dashboard
 
-From the repository root in a Python 3.11 virtual environment, run
-
-```bash
-python -m pip install -r requirements.txt
-python -m streamlit run dashboard/app.py
-```
-
-Open the local URL printed by Streamlit, usually http://localhost:8501. The bundled simulation runs without the raw dataset. [Dashboard guide](docs/dashboard.md)
-
-![Dashboard showing four fault probabilities and condition distributions](docs/dashboard.png)
-
-## Research pipeline
-
- Feature extraction and [network structure](docs/architecture.md#diagnostic-network) verified on Linux with Python 3.11. Run `python -m src.parameters` after feature extraction to fit the [probability tables](docs/methodology.md#probability-estimation). [Exact inference](docs/methodology.md#exact-inference) is available.
-
-After feature extraction, try `python -m src.exact_inference --TS4_mean 2 --FS1_mean 0` for hypothetical high temperature and low flow. Inputs are discrete bins (0, 1, 2). Omit missing sensors or run without arguments for prior fault probabilities.
-
-Run `python -m src.benchmark_inference` to compare [likelihood weighting](docs/methodology.md#likelihood-weighting) with exact inference across all 256 evidence patterns.
-
-Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue, inspect and replace for each component under [simulated costs](docs/methodology.md#maintenance-decisions).
-
-Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` to [rank missing readings](docs/methodology.md#value-of-information) by expected maintenance savings.
-
-Read the [Step 13B validation audit](docs/refinement.md) before interpreting the perfect cooler score. V1 remains the default. The [V2 severity model](docs/severity.md) adds a separate maintenance simulation. Run `python -m src.severity --cycle 1 --missing PS1 PS2` after feature extraction. Reproduce the paired comparison with `python -m src.severity_evaluation`.
-
-## From sensor readings to a decision
-
-1. Extract evidence from one test cycle and omit unavailable sensors.
-2. Estimate component fault probabilities using variable elimination and likelihood weighting.
-3. Recommend the action with the lowest expected simulated cost. Rank missing readings by how much they could improve that decision.
-
-This academic simulation covers current conditions only. It does not predict remaining useful life or control equipment.
-
-## Getting started
+Use Python 3.11. The portable dashboard includes 24 training examples. It runs without downloading the dataset.
 
 ```bash
 git clone https://github.com/tassicko/bayesguard.git
 cd bayesguard
-python --version
 python -m venv .venv
 ```
 
-Use Python 3.11. Activate with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install and verify the environment.
+Activate the environment with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip check
-python -m pytest -q tests/test_environment.py
+python -m streamlit run dashboard/app.py
 ```
 
-The 11 checks cover Python and dependency imports without requiring sensor data. Direct dependencies are pinned. For notebooks, select the `.venv` kernel in VS Code.
+Open the local URL printed by Streamlit. In Scenario Simulator, select cycle 1 and mark PS1 and PS2 unavailable. Switch between V1 and V2 to compare recommendations. The Evaluation view reports grouped results separately from the demonstration cycles.
 
-Follow the [dataset instructions](data/README.md) for the 2,205 cycles from UCI's hydraulic test rig.
+## What the experiments show
 
-Run `python -m src.preprocessing` to validate the input files and `python -m src.exploration` to reproduce the [sensor and label audit](docs/exploration.md). Run `python -m pytest -q tests` for the full test suite.
+| Development metric with all readings | V1 joint network | V2 severity trees |
+|---|---:|---:|
+| Macro fault F1 | 84.63% | 94.53% |
+| Exact severity accuracy | 65.29% | 82.99% |
+| Mean simulated cost per cycle | 1,306.66 | 1,262.93 |
 
-The final 441 cycles all have cooler code 100 (full efficiency). A chronological 80/20 split cannot evaluate cooler fault recall. See the [exploration notebook](notebooks/01_data_exploration.ipynb).
+Both versions used the same five grouped development folds. V2 improved valve detection, but cooler severity accuracy fell and cooler maintenance cost rose. Recording order strongly predicts cooler condition. Independent rig runs are needed to establish generalization.
 
-## Repository guide
+The [original V1 test](docs/evaluation.md) on 331 held-out cycles yielded 84.20% macro F1. V2 was developed after that evaluation and has no independent confirmation set. The application is an academic simulation. It does not operate machinery, predict remaining life or estimate actual financial savings.
 
-| Path | Purpose |
-| --- | --- |
-| `data/` | Local raw and processed data |
-| `notebooks/` | Exploration, preprocessing, network experiments and evaluation |
-| `src/` | Reusable Python modules for inference and decisions |
-| `dashboard/` | Streamlit interface and Plotly charts |
-| `models/`, `results/` | Local model artifacts, metrics and figures |
-| `tests/` | Pytest checks |
-| `docs/` | [Architecture](docs/architecture.md), [evaluation plan](docs/methodology.md) and report |
+## Explore the research
 
-The planned analysis stack includes pandas, NumPy, pgmpy, NetworkX and scikit-learn.
+- [Dataset and checksum](data/README.md) and [sensor audit](docs/exploration.md)
+- [V1 graph](docs/architecture.md), [inference, decisions and sensor valuation](docs/methodology.md)
+- [Leakage audit and baseline comparison](docs/refinement.md) and [V2 comparison](docs/severity.md)
+- [Experiment notebooks](notebooks), [source modules](src) and [tests](tests)
 
-## Roadmap
+To reproduce the analysis, extract the UCI archive into `data/raw` and run `python reproduce.py`. See the [verification record](docs/reproducibility.md) for report generation, optional steps and limitations.
 
-Verify each step and link its commit in the corresponding issue before continuing.
+## Milestones
 
 1. [Set up the repository](https://github.com/tassicko/bayesguard/issues/1)
 2. [Prepare the Python environment](https://github.com/tassicko/bayesguard/issues/2)
@@ -95,5 +64,7 @@ Verify each step and link its commit in the corresponding issue before continuin
 11. [Build the maintenance decision agent](https://github.com/tassicko/bayesguard/issues/11)
 12. [Rank missing sensors by value of information](https://github.com/tassicko/bayesguard/issues/12)
 13. [Evaluate diagnosis and missing-sensor robustness](https://github.com/tassicko/bayesguard/issues/13)
+    - [13B · Validation audit](https://github.com/tassicko/bayesguard/issues/16)
+    - [13C · Severity models](https://github.com/tassicko/bayesguard/issues/17)
 14. [Build the Streamlit dashboard](https://github.com/tassicko/bayesguard/issues/14)
 15. [Verify reproducibility and finish the report](https://github.com/tassicko/bayesguard/issues/15)

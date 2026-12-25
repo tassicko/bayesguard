@@ -1,1 +1,1 @@
-"""BayesGuard   init  ."""
+"""Bayesian fault diagnosis and simulated maintenance decisions."""
