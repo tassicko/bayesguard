@@ -44,3 +44,15 @@ The default is Laplace smoothing. For each state, add one to its training count 
 | Accumulator | 130 | 421 | 27.12% |
 
 These priors describe the 1,552 training cycles. Field failure rates may differ. Six of 123 parent configurations have zero support (one for FS1, two for PS1 and three for PS2). Each receives a uniform distribution over the three sensor states. Flag those rows when interpreting results because no observations informed their relative probabilities.
+
+## Exact inference
+
+Call `posterior(model, evidence)` from `src.exact_inference` to get each component's distribution over UCI codes. Supply observed sensor bins only. Omitted keys, None, NaN and pandas NA indicate missing readings. A zero is an observed low bin. Each unobserved sensor is a leaf whose probabilities sum to one.
+
+The NumPy implementation restricts the observed tables to their supplied states, aligns axes by component and eliminates each non-query component by multiplying its factors and summing over its states. Normalizing the remaining weights yields the posterior. With no evidence, the result equals the priors. Fault probability is one minus the probability of the healthy code.
+
+### Worked example
+
+In the four-cycle synthetic test, the smoothed cooler priors in code order (3, 20, 100) are (3/7, 2/7, 2/7). For temperature bin 2 the likelihoods are (3/5, 1/4, 1/4). Multiplication gives (9/35, 1/14, 1/14). Dividing by their sum, 2/5, gives (9/14, 5/28, 5/28). The combined fault probability is 23/28.
+
+Run `python -m pytest -qs tests/test_exact.py` after feature extraction to compare against pgmpy across all 256 patterns (three bins or missing for each of four sensors). This checks numerical correctness. Predictive accuracy and calibration require separate evaluation.
