@@ -2,9 +2,24 @@
 
 **Industrial fault diagnosis and maintenance decisions under uncertainty**
 
-When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard will use a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
+When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard uses a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
 
-**Status** · Feature extraction and [network structure](docs/architecture.md#diagnostic-network) verified on Linux with Python 3.11. Run `python -m src.parameters` after feature extraction to fit the [probability tables](docs/methodology.md#probability-estimation). [Exact inference](docs/methodology.md#exact-inference) is available.
+## Run the dashboard
+
+From the repository root in a Python 3.11 virtual environment, run
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run dashboard/app.py
+```
+
+Open the local URL printed by Streamlit, usually http://localhost:8501. The bundled simulation runs without the raw dataset. [Dashboard guide](docs/dashboard.md)
+
+![Dashboard showing four fault probabilities and condition distributions](docs/dashboard.png)
+
+## Research pipeline
+
+ Feature extraction and [network structure](docs/architecture.md#diagnostic-network) verified on Linux with Python 3.11. Run `python -m src.parameters` after feature extraction to fit the [probability tables](docs/methodology.md#probability-estimation). [Exact inference](docs/methodology.md#exact-inference) is available.
 
 After feature extraction, try `python -m src.exact_inference --TS4_mean 2 --FS1_mean 0` for hypothetical high temperature and low flow. Inputs are discrete bins (0, 1, 2). Omit missing sensors or run without arguments for prior fault probabilities.
 
