@@ -4,7 +4,7 @@
 
 When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard will use a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
 
-**Status** · Repository setup. The Python modules and notebooks are placeholders. Training, inference and the dashboard are pending.
+**Status** · Python 3.11 environment verified on Linux. The Python modules and notebooks are placeholders. Training, inference and the dashboard are pending.
 
 ## From sensor readings to a decision
 
@@ -23,7 +23,15 @@ python --version
 python -m venv .venv
 ```
 
-Use Python 3.11. Activate with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Dependency installation will be documented in [Step 02](https://github.com/tassicko/bayesguard/issues/2).
+Use Python 3.11. Activate with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Then install and verify the environment.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip check
+python -m pytest -q tests/test_environment.py
+```
+
+The 11 checks cover Python and dependency imports without requiring sensor data. Direct dependencies are pinned. For notebooks, select the `.venv` kernel in VS Code.
 
 Follow the [dataset instructions](data/README.md) for the 2,205 cycles from UCI's hydraulic test rig.
 
