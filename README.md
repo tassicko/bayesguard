@@ -4,7 +4,7 @@
 
 When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard will use a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
 
-**Status** · Dataset loading and exploration verified on Linux with Python 3.11. Training, inference and the dashboard are pending.
+**Status** · Feature extraction and [network structure](docs/architecture.md#diagnostic-network) verified on Linux with Python 3.11. Training, inference and the dashboard are pending.
 
 ## From sensor readings to a decision
 
