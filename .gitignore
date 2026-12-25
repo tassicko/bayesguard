@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BayesGuard local inputs and generated outputs
+/data/raw/*
+/data/processed/*
+/models/*
+/results/metrics/*
+/results/figures/*
+!.gitkeep

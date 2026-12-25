@@ -1,2 +1,62 @@
-# bayesguard
-Bayesian fault diagnosis and maintenance decisions for hydraulic systems with incomplete sensor readings.
+# BayesGuard
+
+**Industrial fault diagnosis and maintenance decisions under uncertainty**
+
+When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard will use a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
+
+**Status** · Repository setup. The Python modules and notebooks are placeholders. Training, inference and the dashboard are pending.
+
+## From sensor readings to a decision
+
+1. Extract evidence from one test cycle and omit unavailable sensors.
+2. Estimate component fault probabilities using variable elimination and likelihood weighting.
+3. Recommend the action with the lowest expected simulated cost. Rank missing readings by how much they could improve that decision.
+
+This academic simulation covers current conditions only. It does not predict remaining useful life or control equipment.
+
+## Getting started
+
+```bash
+git clone https://github.com/tassicko/bayesguard.git
+cd bayesguard
+python --version
+python -m venv .venv
+```
+
+Use Python 3.11. Activate with `source .venv/bin/activate` on Linux or macOS, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Dependency installation will be documented in [Step 02](https://github.com/tassicko/bayesguard/issues/2).
+
+Follow the [dataset instructions](data/README.md) for the 2,205 cycles from UCI's hydraulic test rig.
+
+## Repository guide
+
+| Path | Purpose |
+| --- | --- |
+| `data/` | Local raw and processed data |
+| `notebooks/` | Exploration, preprocessing, network experiments and evaluation |
+| `src/` | Reusable Python modules for inference and decisions |
+| `dashboard/` | Streamlit interface and Plotly charts |
+| `models/`, `results/` | Local model artifacts, metrics and figures |
+| `tests/` | Pytest checks |
+| `docs/` | [Architecture](docs/architecture.md), [evaluation plan](docs/methodology.md) and report |
+
+The planned analysis stack includes pandas, NumPy, pgmpy, NetworkX and scikit-learn.
+
+## Roadmap
+
+Verify each step and link its commit in the corresponding issue before continuing.
+
+1. [Set up the repository](https://github.com/tassicko/bayesguard/issues/1)
+2. [Prepare the Python environment](https://github.com/tassicko/bayesguard/issues/2)
+3. [Load the hydraulic dataset](https://github.com/tassicko/bayesguard/issues/3)
+4. [Explore sensor readings and component labels](https://github.com/tassicko/bayesguard/issues/4)
+5. [Prepare training and evaluation splits](https://github.com/tassicko/bayesguard/issues/5)
+6. [Extract and discretize sensor features](https://github.com/tassicko/bayesguard/issues/6)
+7. [Design the Bayesian network](https://github.com/tassicko/bayesguard/issues/7)
+8. [Estimate priors and conditional probabilities](https://github.com/tassicko/bayesguard/issues/8)
+9. [Implement exact inference](https://github.com/tassicko/bayesguard/issues/9)
+10. [Implement approximate inference](https://github.com/tassicko/bayesguard/issues/10)
+11. [Build the maintenance decision agent](https://github.com/tassicko/bayesguard/issues/11)
+12. [Rank missing sensors by value of information](https://github.com/tassicko/bayesguard/issues/12)
+13. [Evaluate diagnosis and missing-sensor robustness](https://github.com/tassicko/bayesguard/issues/13)
+14. [Build the Streamlit dashboard](https://github.com/tassicko/bayesguard/issues/14)
+15. [Verify reproducibility and finish the report](https://github.com/tassicko/bayesguard/issues/15)
