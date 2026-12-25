@@ -56,3 +56,21 @@ The NumPy implementation restricts the observed tables to their supplied states,
 In the four-cycle synthetic test, the smoothed cooler priors in code order (3, 20, 100) are (3/7, 2/7, 2/7). For temperature bin 2 the likelihoods are (3/5, 1/4, 1/4). Multiplication gives (9/35, 1/14, 1/14). Dividing by their sum, 2/5, gives (9/14, 5/28, 5/28). The combined fault probability is 23/28.
 
 Run `python -m pytest -qs tests/test_exact.py` after feature extraction to compare against pgmpy across all 256 patterns (three bins or missing for each of four sensors). This checks numerical correctness. Predictive accuracy and calibration require separate evaluation.
+
+## Likelihood weighting
+
+Run `python -m src.benchmark_inference` after feature extraction. The command saves individual runs in `results/metrics/inference.csv`. Use `likelihood_weighting(model, evidence, samples=10000, seed=42)` from `src.approximate_inference` for component distributions and effective sample size.
+
+Draw the four root states independently from their fitted priors. For each draw, multiply the likelihoods of observed sensor states given the sampled parents. Missing sensor leaves integrate out. Normalize the weights and sum them by component state. Effective sample size is the reciprocal of the sum of squared normalized weights. Concentrated weights reduce it.
+
+### Comparison with exact inference
+
+One Linux Python 3.11 run covered all 256 evidence patterns at each budget with seeds 0 through 4. Each pattern has equal weight regardless of how often it occurs in practice. Errors are absolute differences from exact inference across 14 state probabilities, expressed in percentage points. The maximum is the largest individual error over all patterns, states and seeds for that budget.
+
+| Samples | Mean error | Maximum error | Median runtime (ms) | Median effective size |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 6.20 | 63.46 | 0.120 | 14.6 |
+| 1,000 | 1.88 | 21.20 | 0.191 | 139.7 |
+| 10,000 | 0.56 | 5.48 | 1.093 | 1,380.5 |
+
+Exact inference took a median 0.168 ms across 256 queries. Each method was warmed up before timing. Timings exclude fitting and file access and will vary by machine. Use exact inference by default on this small graph. Sampling illustrates convergence and the risk of concentrated weights. This experiment measures numerical agreement, not accuracy against labeled faults.

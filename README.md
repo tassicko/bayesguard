@@ -8,6 +8,8 @@ When a sensor goes offline, how much confidence should an operator place in a fa
 
 After feature extraction, try `python -m src.exact_inference --TS4_mean 2 --FS1_mean 0` for hypothetical high temperature and low flow. Inputs are discrete bins (0, 1, 2). Omit missing sensors or run without arguments for prior fault probabilities.
 
+Run `python -m src.benchmark_inference` to compare [likelihood weighting](docs/methodology.md#likelihood-weighting) with exact inference across all 256 evidence patterns.
+
 ## From sensor readings to a decision
 
 1. Extract evidence from one test cycle and omit unavailable sensors.
