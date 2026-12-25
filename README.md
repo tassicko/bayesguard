@@ -14,7 +14,7 @@ Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue
 
 Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` to [rank missing readings](docs/methodology.md#value-of-information) by expected maintenance savings.
 
-Run `python -m src.evaluation` after feature extraction to reproduce the [held-out results](docs/evaluation.md). Open [the evaluation notebook](notebooks/04_evaluation.ipynb) for interactive charts.
+Read the [Step 13B validation audit](docs/refinement.md) before interpreting the perfect cooler score. V1 remains the operational model. V2 is a research comparison.
 
 ## From sensor readings to a decision
 
