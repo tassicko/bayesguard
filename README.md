@@ -4,7 +4,7 @@
 
 BayesGuard estimates the current condition of a hydraulic rig’s cooler, valve, pump and accumulator. It compares the simulated costs of continuing, inspecting and replacing each component, then estimates whether restoring a missing sensor would change the decision.
 
-[Academic report (PDF)](docs/report/BayesGuard.pdf) · [Dashboard guide](docs/dashboard.md) · [Reproduce the experiments](docs/reproducibility.md) · [Reference results](docs/report/reference.csv)
+[Academic report (PDF)](docs/report/BayesGuard.pdf) · [Presentation walkthrough](docs/presentation.md) · [Dashboard guide](docs/dashboard.md) · [Reproduce the experiments](docs/reproducibility.md) · [Reference results](docs/report/reference.csv)
 
 ![BayesGuard fault probabilities and severity distributions](docs/dashboard.png)
 
