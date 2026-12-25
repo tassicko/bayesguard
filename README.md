@@ -14,7 +14,7 @@ Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue
 
 Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` to [rank missing readings](docs/methodology.md#value-of-information) by expected maintenance savings.
 
-Read the [Step 13B validation audit](docs/refinement.md) before interpreting the perfect cooler score. V1 remains the operational model. V2 is a research comparison.
+Read the [Step 13B validation audit](docs/refinement.md) before interpreting the perfect cooler score. V1 remains the default. The [V2 severity model](docs/severity.md) adds a separate maintenance simulation. Run `python -m src.severity --cycle 1 --missing PS1 PS2` after feature extraction. Reproduce the paired comparison with `python -m src.severity_evaluation`.
 
 ## From sensor readings to a decision
 
