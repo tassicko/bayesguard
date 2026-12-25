@@ -14,6 +14,8 @@ Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue
 
 Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` to [rank missing readings](docs/methodology.md#value-of-information) by expected maintenance savings.
 
+Run `python -m src.evaluation` after feature extraction to reproduce the [held-out results](docs/evaluation.md). Open [the evaluation notebook](notebooks/04_evaluation.ipynb) for interactive charts.
+
 ## From sensor readings to a decision
 
 1. Extract evidence from one test cycle and omit unavailable sensors.
