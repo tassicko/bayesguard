@@ -4,7 +4,7 @@
 
 When a sensor goes offline, how much confidence should an operator place in a fault diagnosis? BayesGuard will use a Bayesian network to estimate the current condition of a hydraulic system's cooler, valve, pump and accumulator from the readings still available.
 
-**Status** · Python 3.11 environment verified on Linux. The Python modules and notebooks are placeholders. Training, inference and the dashboard are pending.
+**Status** · Dataset loading and exploration verified on Linux with Python 3.11. Training, inference and the dashboard are pending.
 
 ## From sensor readings to a decision
 
@@ -34,6 +34,10 @@ python -m pytest -q tests/test_environment.py
 The 11 checks cover Python and dependency imports without requiring sensor data. Direct dependencies are pinned. For notebooks, select the `.venv` kernel in VS Code.
 
 Follow the [dataset instructions](data/README.md) for the 2,205 cycles from UCI's hydraulic test rig.
+
+Run `python -m src.preprocessing` to validate the input files and `python -m src.exploration` to reproduce the [sensor and label audit](docs/exploration.md). Run `python -m pytest -q tests` for the full test suite.
+
+The final 441 cycles all have cooler code 100 (full efficiency). A chronological 80/20 split cannot evaluate cooler fault recall. See the [exploration notebook](notebooks/01_data_exploration.ipynb).
 
 ## Repository guide
 
