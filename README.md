@@ -12,6 +12,8 @@ Run `python -m src.benchmark_inference` to compare [likelihood weighting](docs/m
 
 Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue, inspect and replace for each component under [simulated costs](docs/methodology.md#maintenance-decisions).
 
+Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` to [rank missing readings](docs/methodology.md#value-of-information) by expected maintenance savings.
+
 ## From sensor readings to a decision
 
 1. Extract evidence from one test cycle and omit unavailable sensors.

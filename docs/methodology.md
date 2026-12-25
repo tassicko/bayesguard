@@ -107,3 +107,28 @@ print(decide("pump", {0: 0, 1: 0, 2: 1}, Costs(residual=0.60)))
 ```
 
 For later evaluation, use state_costs with the actual label only after choosing the action from sensor evidence. Sum the four selected costs to compare policies on a cycle.
+
+## Value of information
+
+Run `python -m src.value_of_information --TS4_mean 2 --FS1_mean 0` after feature extraction. The agent considers one additional discrete reading from a missing network sensor. It assumes the current state persists while the reading is acquired.
+
+1. Sum the minimum expected costs across all four components using current evidence.
+2. For each missing sensor, use pgmpy variable elimination to predict its three bin probabilities given the evidence. This preserves dependencies between hidden components.
+3. For each possible bin, add that observation and reselect the cheapest actions. Average the resulting costs using the predicted bin probabilities.
+4. Subtract the average from the current cost to get the gross value of information. Subtract the acquisition fee for net value. Rank by descending net value, then sensor name. Skip acquisition if no net value exceeds the numerical tolerance of 1e-8 units.
+
+Fees default to zero. This is a one-reading comparison. Two individually unhelpful readings could still be valuable together.
+
+### Worked simulation
+
+High TS4 and low FS1 give a baseline expected cost of 1,863.35 simulated units. The middle PS1 bin has a predicted probability of 6.86% and changes the cooler action from replace to inspect. Averaging across PS1 outcomes gives 1,861.67 units, a saving of 1.68 before fees. Every PS2 outcome preserves all actions, so its gross value is zero.
+
+```python
+from src.parameters import fit_network
+from src.value_of_information import rank_sensors, best_sensor
+
+model, _ = fit_network()
+evidence = {"TS4_mean": 2, "FS1_mean": 0}
+ranked = rank_sensors(model, evidence, fees={"PS1_mean": 2.0})
+print(best_sensor(ranked))  # None because the fee exceeds the expected saving
+```
