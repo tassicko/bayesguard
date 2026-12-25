@@ -10,6 +10,8 @@ After feature extraction, try `python -m src.exact_inference --TS4_mean 2 --FS1_
 
 Run `python -m src.benchmark_inference` to compare [likelihood weighting](docs/methodology.md#likelihood-weighting) with exact inference across all 256 evidence patterns.
 
+Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` to compare continue, inspect and replace for each component under [simulated costs](docs/methodology.md#maintenance-decisions).
+
 ## From sensor readings to a decision
 
 1. Extract evidence from one test cycle and omit unavailable sensors.

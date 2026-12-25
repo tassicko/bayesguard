@@ -74,3 +74,36 @@ One Linux Python 3.11 run covered all 256 evidence patterns at each budget with 
 | 10,000 | 0.56 | 5.48 | 1.093 | 1,380.5 |
 
 Exact inference took a median 0.168 ms across 256 queries. Each method was warmed up before timing. Timings exclude fitting and file access and will vary by machine. Use exact inference by default on this small graph. Sampling illustrates convergence and the risk of concentrated weights. This experiment measures numerical agreement, not accuracy against labeled faults.
+
+## Maintenance decisions
+
+Run `python -m src.decision_agent --TS4_mean 2 --FS1_mean 0` after feature extraction. Omit unavailable readings. The agent uses exact inference and returns one decision per component. It assumes additive costs and no shared downtime or resource constraints. This is a classroom simulation with arbitrary cost units. It has no authority to control equipment.
+
+### Default assumptions
+
+The UCI labels describe condition. The following loss values and severity mapping are modeling choices, independent of the measured data.
+
+| Severity | Cooler | Valve | Pump | Accumulator | Loss |
+| --- | --- | --- | --- | --- | ---: |
+| Healthy | 100 | 100 | 0 | 130 | 0 |
+| Mild | 20 | 90 | 1 | 115 | 500 |
+| Severe | — | 80 | 2 | 100 | 1,200 |
+| Near failure | 3 | 73 | — | 90 | 2,000 |
+
+Let L be the sum of each state's loss multiplied by its posterior probability. Continue costs L. Inspect assumes inspection with minor corrective work, costing 100 plus 35% of L. Replace costs 700 and removes the modeled loss for this decision period. Choose the lowest expected cost before rounding. For ties within 1e-9 units the order is continue, inspect, replace. The Decision object exposes all tied actions.
+
+For a cooler with 50% healthy, 30% reduced efficiency and 20% near failure, L = 0.3 × 500 + 0.2 × 2,000 = 550. Inspect costs 292.5 and wins over continuing at 550 or replacing at 700.
+
+Inspection costs at most 520 for the pump, so the default policy never replaces it. Test alternative assumptions by passing a Costs object. For example, an entirely severe pump state makes replacement cheaper if the inspection leaves 60% of the loss.
+
+```python
+from src.decision_agent import Costs, decide, recommend
+from src.parameters import fit_network
+
+model, _ = fit_network()
+choices = recommend(model, {"TS4_mean": 2, "FS1_mean": 0})
+print(choices["cooler"])
+print(decide("pump", {0: 0, 1: 0, 2: 1}, Costs(residual=0.60)))
+```
+
+For later evaluation, use state_costs with the actual label only after choosing the action from sensor evidence. Sum the four selected costs to compare policies on a cycle.
