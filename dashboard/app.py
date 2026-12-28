@@ -8,6 +8,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dashboard import components as ui
 from dashboard.bundle import load
+from dashboard.comparison import RELEASE, show
 from src.refinement import CHANNELS, TARGETS
 
 st.set_page_config(page_title="BayesGuard · Hydraulic systems", page_icon="⚙", layout="wide")
@@ -26,22 +27,35 @@ def assets():
 
 
 model, trees, cases, data = assets()
-pages = ["Overview", "Bayesian Network", "Inference Lab", "Decision Center",
+pages = ["Overview", "Model Comparison", "Bayesian Network", "Inference Lab", "Decision Center",
          "Scenario Simulator", "Evaluation"]
+
+
+def reset_demo():
+    st.session_state.update(model_choice="V1", case_choice=next(iter(cases)), outage=[],
+                            comparison_fee=0., scenario_fee=0.)
+
+
 with st.sidebar:
     st.markdown("## ◈ BayesGuard")
-    st.caption("HYDRAULIC SYSTEMS  /  RESEARCH")
+    st.caption(f"HYDRAULIC SYSTEMS  /  v{RELEASE}")
     page = st.radio("Workspace", pages, label_visibility="collapsed")
     st.divider()
-    version = st.radio("Model", ["V1", "V2"], horizontal=True)
-    st.caption("V1 · Joint Bayesian network" if version == "V1" else "V2 · Four severity trees")
-    cycle = st.selectbox("Demo cycle", list(cases), disabled=page == "Evaluation")
-    missing = st.multiselect("Unavailable sensors", CHANNELS, disabled=page == "Evaluation",
+    version = st.radio("Model", ["V1", "V2"], horizontal=True,
+                       disabled=page == "Model Comparison", key="model_choice")
+    if page == "Model Comparison":
+        st.caption("Both models are shown together.")
+    else:
+        st.caption("V1 · Joint Bayesian network" if version == "V1" else "V2 · Four severity trees")
+    cycle = st.selectbox("Demo cycle", list(cases), key="case_choice", disabled=page == "Evaluation")
+    missing = st.multiselect("Unavailable sensors", CHANNELS, key="outage", disabled=page == "Evaluation",
                              help="Remove all features from each selected channel.")
     st.caption("TS4 temperature · FS1 flow · PS1 and PS2 pressure")
+    st.button("Reset demo", on_click=reset_demo, disabled=page == "Evaluation")
     st.caption("Simulation only. No machinery is connected.")
 
-st.caption(f"BAYESGUARD    /    {version}    /    {page.upper()}")
+label = "V1 + V2" if page == "Model Comparison" else version
+st.caption(f"BAYESGUARD    /    {label}    /    {page.upper()}")
 st.title(page)
 if page == "Evaluation":
     st.write("Five grouped folds · 1,874 development cycles · 116 condition combinations")
@@ -52,9 +66,12 @@ else:
     st.caption(f"Cycle {cycle}   ·   {4-len(missing)} of 4 sensors available   ·   "
                "Training example for demonstration only")
     case = cases[cycle]
-    row = ui.visible(case, version, missing)
-    dist, elapsed, _ = ui.infer(model, trees, version, row)
-    if not row:
+    if page == "Model Comparison":
+        show(model, trees, case, cycle, missing)
+    else:
+        row = ui.visible(case, version, missing)
+        dist, elapsed, _ = ui.infer(model, trees, version, row)
+    if len(missing) == len(CHANNELS):
         st.info("All channels are unavailable. Probabilities have returned to the model priors.")
     if page == "Overview":
         ui.overview(dist)
@@ -73,7 +90,7 @@ else:
             "Change (pp)": round(100*(ui.risk(dist,t)-ui.risk(full,t)), 2)}
             for t in TARGETS]), hide_index=True)
         st.subheader("Which reading is worth restoring?")
-        fee = st.number_input("Acquisition cost per channel (simulated units)", 0., 10000., 0., 1.)
+        fee = st.number_input("Acquisition cost per channel (simulated units)", 0., 10000., 0., 1., key="scenario_fee")
         ranked = ui.ranking(model, trees, version, row, fee)
         if not ranked:
             st.info("All channels are available. Select a sensor to simulate an outage.")
@@ -86,14 +103,15 @@ else:
                           "Net saving": round(v, 3)} for k, v in ranked]), hide_index=True)
         st.caption("The agent considers one reading at a time. The hidden readings are used only "
                    "for the comparison column, never for estimating information value.")
-    with st.expander("Observed evidence"):
+    if page != "Model Comparison":
+        evidence_panel = st.expander("Observed evidence")
         if row:
-            st.dataframe(pd.DataFrame({"Feature": list(row), "Value": list(row.values())}),
+            evidence_panel.dataframe(pd.DataFrame({"Feature": list(row), "Value": list(row.values())}),
                          hide_index=True)
-            st.caption("V1 uses discrete bins 0–2. V2 selects and discretizes continuous "
+            evidence_panel.caption("V1 uses discrete bins 0–2. V2 selects and discretizes continuous "
                        "features separately for each component. Seconds are indexed from zero.")
         else:
-            st.write("No readings supplied.")
+            evidence_panel.write("No readings supplied.")
 st.divider()
 st.caption("Source · [UCI Condition Monitoring of Hydraulic Systems](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) "
            " · ZeMA test rig · Derived examples and simulated cost assumptions")

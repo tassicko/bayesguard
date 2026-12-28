@@ -9,6 +9,12 @@ The default V1 joint network and experimental V2 severity trees use the same fou
 5. **Scenario Simulator** lets you remove and restore readings. Try cycle 1 with PS1 and PS2 unavailable, compare V1 with V2, then raise the acquisition cost to 500 units. A channel is recommended only if net savings are positive. Remove all four channels to recover the priors.
 6. **Evaluation** compares the two models across identical grouped development folds. Change the dropout rate and ten-cycle exclusion setting. The download includes both models. Cycle selection and simulated outages do not affect these scores.
 
+## Compare both models
+
+Open **Model Comparison**, select cycle 1 and mark PS1 and PS2 unavailable. With a zero fee, V1 prefers PS1 and V2 prefers PS2. At a fee of 100 units neither reading is worthwhile. Download the eight-row scenario CSV to preserve the decision, model, release and outages. The net saving belongs to the entire cycle and is repeated for convenience.
+
+Use **Reset demo** to return to cycle 1, V1, full evidence and a zero restoration fee. Evaluation filters are independent.
+
 ## Evidence and reproducibility
 
 The portable JSON contains fitted tables, selected features for every 65th training row (24 examples) and aggregate metrics. It includes no raw waveforms. Examples are in-sample and intended only for demonstrations. The evaluation chart uses 1,874 development cycles and excludes the original 331 test cycles. [Comparison design and limitations](severity.md)

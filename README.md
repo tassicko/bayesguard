@@ -8,6 +8,12 @@ BayesGuard estimates the current condition of a hydraulic rig’s cooler, valve,
 
 ![BayesGuard fault probabilities and severity distributions](docs/dashboard.png)
 
+## Software release 1.0.0
+
+[Release notes](CHANGELOG.md) · [Requirements analysis](docs/requirements.md) · [Streamlit deployment](docs/deployment.md)
+
+Use **Model Comparison** to show both models on the same case. Export the scenario CSV or choose **Reset demo** before the next demonstration.
+
 ## Run the dashboard
 
 Use Python 3.11. The portable dashboard includes 24 training examples. It runs without downloading the dataset.

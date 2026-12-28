@@ -1,0 +1,22 @@
+name: Publish BayesGuard 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'tassicko/bayesguard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish the tested commit with its release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" > notes.md
+          grep -qx '# BayesGuard 1.0.0' notes.md
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "BayesGuard 1.0.0" --notes-file notes.md
