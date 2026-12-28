@@ -4,15 +4,15 @@
 
 BayesGuard estimates the current condition of a hydraulic rig’s cooler, valve, pump and accumulator. It compares the simulated costs of continuing, inspecting and replacing each component, then estimates whether restoring a missing sensor would change the decision.
 
-[Academic report (PDF)](docs/report/BayesGuard.pdf) · [Presentation walkthrough](docs/presentation.md) · [Dashboard guide](docs/dashboard.md) · [Reproduce the experiments](docs/reproducibility.md) · [Reference results](docs/report/reference.csv)
+**[Open the live dashboard](https://bayesguard.streamlit.app/)** · [Academic report (PDF)](docs/report/BayesGuard.pdf) · [Presentation walkthrough](docs/presentation.md) · [Dashboard guide](docs/dashboard.md) · [Reproduce the experiments](docs/reproducibility.md) · [Reference results](docs/report/reference.csv)
 
 ![BayesGuard fault probabilities and severity distributions](docs/dashboard.png)
 
 ## Software release 1.0.0
 
-[Release notes](CHANGELOG.md) · [Requirements analysis](docs/requirements.md) · [Streamlit deployment](docs/deployment.md)
+[GitHub release v1.0.0](https://github.com/tassicko/bayesguard/releases/tag/v1.0.0) · [Release notes](CHANGELOG.md) · [Requirements analysis](docs/requirements.md) · [Streamlit deployment](docs/deployment.md)
 
-Use **Model Comparison** to show both models on the same case. Export the scenario CSV or choose **Reset demo** before the next demonstration.
+For a quick demo, open **Model Comparison** on cycle 1. Mark PS1 and PS2 unavailable and leave the restoration cost at zero. V1 recommends restoring PS1 first, while V2 recommends PS2. Raise the cost to 100 simulated units and both models decline the extra reading. Download the scenario CSV or choose **Reset demo** to start again.
 
 ## Run the dashboard
 
